@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSC 2026 — Science Routine</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f2f8;
+    --surface: rgba(255,255,255,0.72);
+    --surface-solid: #ffffff;
+    --border: rgba(120,100,220,0.13);
+    --primary: #5b21b6;
+    --primary-2: #7c3aed;
+    --accent: #a78bfa;
+    --indigo: #4f46e5;
+    --emerald: #059669;
+    --emerald-bg: #d1fae5;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --pink: #db2777;
+    --yellow: #d97706;
+    --yellow-bg: #fef3c7;
+    --text: #1e1b4b;
+    --muted: #6b7280;
+    --card-radius: 20px;
+    --done-opacity: 0.52;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* === BACKGROUND MESH === */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 10%, rgba(99,102,241,0.13) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 90% 80%, rgba(167,139,250,0.12) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(236,72,153,0.05) 0%, transparent 70%),
+      linear-gradient(160deg, #eef2ff 0%, #f5f3ff 40%, #fdf4ff 100%);
+    pointer-events: none;
+  }
+
+  /* === NOISE OVERLAY === */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    opacity: 0.018;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 18px 60px; }
+
+  /* === HEADER === */
+  header {
+    text-align: center;
+    padding: 52px 0 32px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: linear-gradient(135deg, #ede9fe, #e0e7ff);
+    border: 1px solid rgba(99,102,241,0.25);
+    color: var(--primary-2);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .badge svg { width: 13px; height: 13px; }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5.5vw, 3.2rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #3730a3 0%, #7c3aed 55%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .sub {
+    font-size: 0.97rem; color: var(--muted); font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .time-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff; font-weight: 700; font-size: 0.88rem;
+    padding: 9px 22px; border-radius: 999px;
+    margin-top: 14px;
+    box-shadow: 0 8px 24px rgba(79,70,229,0.28);
+    letter-spacing: 0.04em;
+  }
+  .time-pill svg { width: 16px; height: 16px; }
+
+  /* === STICKY STATUS BAR === */
+  .status-bar {
+    position: sticky; top: 14px; z-index: 100;
+    background: rgba(255,255,255,0.78);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(120,100,220,0.16);
+    border-radius: 18px;
+    padding: 16px 22px;
+    margin: 0 0 32px;
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    box-shadow: 0 8px 32px rgba(79,70,229,0.10), 0 2px 8px rgba(0,0,0,0.06);
+    transition: box-shadow 0.3s;
+  }
+  .status-bar:hover { box-shadow: 0 12px 40px rgba(79,70,229,0.16); }
+  .stat {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 8px 16px;
+    flex: 1; min-width: 120px;
+  }
+  .stat-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .stat-icon svg { width: 17px; height: 17px; }
+  .stat-icon.done { background: var(--emerald-bg); color: var(--emerald); }
+  .stat-icon.rem  { background: #ede9fe; color: var(--primary-2); }
+  .stat-label { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat-value { font-size: 1.22rem; font-weight: 800; color: var(--text); line-height: 1; }
+  .next-mission {
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #ede9fe, #e0e7ff);
+    border: 1px solid rgba(124,58,237,0.18);
+    border-radius: 12px; padding: 9px 16px;
+    flex: 2; min-width: 200px;
+  }
+  .next-mission .nm-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(124,58,237,0.28);
+  }
+  .next-mission .nm-icon svg { width: 17px; height: 17px; color: #fff; }
+  .nm-label { font-size: 0.68rem; font-weight: 700; color: var(--primary-2); text-transform: uppercase; letter-spacing: 0.09em; }
+  .nm-value { font-size: 0.93rem; font-weight: 700; color: var(--text); }
+  .nm-value span { color: var(--primary-2); }
+
+  /* === MONTH DIVIDER === */
+  .month-divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 30px 0 18px;
+  }
+  .month-divider h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem; font-weight: 800;
+    color: var(--primary);
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  .month-divider .line {
+    flex: 1; height: 1.5px;
+    background: linear-gradient(90deg, rgba(99,102,241,0.4), transparent);
+    border-radius: 2px;
+  }
+
+  /* === CARD === */
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 1.5px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 18px 20px 18px 18px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 16px;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(.34,1.56,.64,1),
+                box-shadow 0.22s ease,
+                background 0.22s ease,
+                opacity 0.3s ease;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.07);
+    position: relative; overflow: hidden;
+    animation: fadeUp 0.45s both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card:hover:not(.off) {
+    transform: translateY(-3px) scale(1.008);
+    box-shadow: 0 12px 32px rgba(99,102,241,0.14), 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .card.done-card {
+    opacity: var(--done-opacity);
+    background: rgba(209,250,229,0.45);
+    border-color: rgba(5,150,105,0.2);
+  }
+  .card.done-card:hover { transform: translateY(-2px); opacity: 0.7; }
+  .card.off {
+    background: rgba(254,226,226,0.45);
+    border-color: rgba(220,38,38,0.15);
+    cursor: default;
+  }
+
+  /* date column */
+  .card-date {
+    min-width: 66px;
+    text-align: center;
+    background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+    border-radius: 14px;
+    padding: 10px 8px;
+    flex-shrink: 0;
+  }
+  .card.done-card .card-date { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+  .card.off .card-date { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+  .card-date .day-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.55rem; font-weight: 800; line-height: 1;
+    color: var(--primary);
+  }
+  .card.done-card .card-date .day-num { color: var(--emerald); }
+  .card.off .card-date .day-num { color: var(--red); }
+  .card-date .day-name {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--accent);
+    margin-top: 2px;
+  }
+  .card.done-card .card-date .day-name { color: #34d399; }
+  .card.off .card-date .day-name { color: #f87171; }
+
+  /* content */
+  .card-content { flex: 1; }
+  .card-month-tag {
+    font-size: 0.67rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent);
+    margin-bottom: 3px;
+  }
+  .card.off .card-month-tag { color: #f87171; }
+  .card-subject {
+    font-size: 1.02rem; font-weight: 700; color: var(--text);
+    line-height: 1.3;
+  }
+  .card.off .card-subject { color: var(--red); font-weight: 600; }
+  .card-sub {
+    font-size: 0.75rem; color: var(--muted); margin-top: 3px;
+    font-weight: 500;
+  }
+
+  /* chip */
+  .chip {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; padding: 3px 9px; border-radius: 999px;
+    margin-top: 6px; display: inline-block;
+  }
+  .chip.theory  { background: #ede9fe; color: var(--primary-2); }
+  .chip.science { background: #e0f2fe; color: #0369a1; }
+  .chip.language{ background: #fce7f3; color: #9d174d; }
+  .chip.ict     { background: #fef3c7; color: #92400e; }
+  .chip.off-chip{ background: var(--red-bg); color: var(--red); }
+
+  /* checkbox */
+  .check-btn {
+    width: 36px; height: 36px; border-radius: 10px;
+    border: 2px solid var(--accent);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.22s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+    outline: none;
+  }
+  .check-btn:hover { background: #ede9fe; border-color: var(--primary-2); transform: scale(1.12); }
+  .check-btn.checked {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(5,150,105,0.35);
+  }
+  .check-btn svg { width: 18px; height: 18px; color: #fff; opacity: 0; transition: opacity 0.2s, transform 0.2s; transform: scale(0.5); }
+  .check-btn.checked svg { opacity: 1; transform: scale(1); }
+
+  /* sparkle on done */
+  .card.done-card::after {
+    content: '✓ Done';
+    position: absolute; top: 9px; right: 14px;
+    font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--emerald);
+    background: var(--emerald-bg);
+    padding: 2px 9px; border-radius: 999px;
+  }
+
+  /* === PROGRESS BAR === */
+  .progress-wrap {
+    background: rgba(255,255,255,0.6);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    backdrop-filter: blur(10px);
+  }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; font-weight: 700; color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .progress-label span:last-child { color: var(--primary-2); }
+  .progress-track {
+    height: 9px; background: #e5e7eb; border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #4f46e5, #7c3aed, #a855f7);
+    transition: width 0.6s cubic-bezier(.34,1.2,.64,1);
+    box-shadow: 0 2px 8px rgba(124,58,237,0.3);
+    min-width: 0;
+  }
+
+  /* === FOOTER === */
+  footer {
+    text-align: center;
+    margin-top: 52px;
+    padding: 28px 0 18px;
+    border-top: 1px solid var(--border);
+  }
+  .practical-card {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 1px solid #fbbf24;
+    border-radius: 14px; padding: 12px 22px;
+    margin-bottom: 18px;
+  }
+  .practical-card svg { width: 20px; height: 20px; color: #d97706; }
+  .practical-card p { font-size: 0.85rem; font-weight: 700; color: #78350f; }
+  .practical-card span { font-weight: 500; color: #92400e; font-size: 0.8rem; }
+  .footer-credit {
+    font-size: 0.78rem; color: var(--muted);
+    font-weight: 500;
+  }
+  .footer-credit strong {
+    background: linear-gradient(135deg, #7c3aed, #db2777);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; font-weight: 800;
+  }
+
+  /* === CONFETTI BURST === */
+  .confetti-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 9999; overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute; top: -10px;
+    width: 8px; height: 14px; border-radius: 2px;
+    opacity: 0;
+    animation: confettiFall 1.4s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(110vh) rotate(720deg); }
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 580px) {
+    .status-bar { gap: 10px; padding: 14px 14px; }
+    .stat { min-width: 100px; padding: 7px 12px; }
+    .next-mission { min-width: 100%; }
+    .card { padding: 14px 14px 14px 12px; gap: 12px; }
+    .card-date { min-width: 56px; }
+    .card-date .day-num { font-size: 1.3rem; }
+    h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="badge">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+      HSC 2026 · Science Group
+    </div>
+    <h1>Exam Routine</h1>
+    <p class="sub">মাধ্যমিক ও উচ্চমাধ্যমিক শিক্ষা বোর্ড, ঢাকা</p>
+    <div class="time-pill">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+      Exam Time: 10:00 AM — 01:00 PM
+    </div>
+  </header>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar" id="statusBar">
+    <div class="stat">
+      <div class="stat-icon done">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="doneCount">0</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon rem">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Remaining</div>
+        <div class="stat-value" id="remCount">0</div>
+      </div>
+    </div>
+    <div class="next-mission" id="nextMission">
+      <div class="nm-icon">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </div>
+      <div>
+        <div class="nm-label">Next Exam</div>
+        <div class="nm-value" id="nextText">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Overall Progress</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- CARDS CONTAINER -->
+  <div id="cardsContainer"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="practical-card">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+      <div>
+        <p>⚗️ Practical Exams: 05 August – 15 August 2026</p>
+        <span>বোর্ডের নির্দেশনা অনুযায়ী ব্যবহারিক পরীক্ষা অনুষ্ঠিত হবে।</span>
+      </div>
+    </div>
+    <p class="footer-credit">Crafted with ❤️ by <strong>Rifat</strong><a target="_blank" style="text-decoration: none;" href="https://dhakaeducationboard.gov.bd/data/20260422145240213907.pdf">· HSC Batch 2026 Exam Routine</a> </p>
+  </footer>
+</div>
+
+<!-- CONFETTI CONTAINER -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+const EXAM_DATA = [
+  // JULY 2026
+  { id:'e01', date:'02', month:'July', day:'Thu', subject:'Bangla 1st Paper', code:'101', chip:'language', type:'exam' },
+  { id:'o01', date:'03', month:'July', day:'Fri', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e02', date:'04', month:'July', day:'Sat', subject:'Bangla 2nd Paper', code:'102', chip:'language', type:'exam' },
+  { id:'o02', date:'05', month:'July', day:'Sun', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e03', date:'6', month:'July', day:'Mon', subject:'English 1st Paper', code:'107', chip:'language', type:'exam' },
+  { id:'o03', date:'07', month:'July', day:'Tue', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e04', date:'08', month:'July', day:'Wed', subject:'English 2nd Paper', code:'108', chip:'language', type:'exam' },
+  { id:'o04', date:'09', month:'July', day:'Thu', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'o05', date:'10', month:'July', day:'Fri', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e05', date:'11', month:'July', day:'Sat', subject:'ICT', code:'275', chip:'ict', type:'exam' },
+  { id:'o06', date:'12', month:'July', day:'Sun', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e06', date:'13', month:'July', day:'Mon', subject:'Physics 1st Paper', code:'174', chip:'science', type:'exam' },
+  { id:'o07', date:'14', month:'July', day:'Tue', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e07', date:'15', month:'July', day:'Wed', subject:'Physics 2nd Paper', code:'175', chip:'science', type:'exam' },
+  { id:'o08', date:'16', month:'July', day:'Thu', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'o09', date:'17', month:'July', day:'Fri', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'o10', date:'18', month:'July', day:'Sat', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e09', date:'19', month:'July', day:'Sun', subject:'Chemistry 1st Paper', code:'176', chip:'science', type:'exam' },
+  { id:'o11', date:'20', month:'July', day:'Mon', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'o12', date:'21', month:'July', day:'Tue', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e10', date:'22', month:'July', day:'Wed', subject:'Chemistry 2nd Paper', code:'177', chip:'science', type:'exam' },
+  { id:'o13', date:'23', month:'July', day:'Thu', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'o14', date:'24', month:'July', day:'Fri', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'o15', date:'25', month:'July', day:'Sat', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'o16', date:'26', month:'July', day:'Sun', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e11', date:'27', month:'July', day:'Mon', subject:'Biology 1st Paper', code:'178', chip:'science', type:'exam' },
+  { id:'o17', date:'28', month:'July', day:'Tue', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e12', date:'29', month:'July', day:'Wed', subject:'Biology 2nd Paper', code:'179', chip:'science', type:'exam' },
+  { id:'o18', date:'30', month:'July', day:'Thu', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'o19', date:'31', month:'July', day:'Fri', subject:'Off Day', chip:'off-chip', type:'off' },
+  
+  // AUGUST 2026
+  { id:'o20', date:'1', month:'August', day:'Sat', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e13', date:'2', month:'August', day:'Sun', subject:'Higher Math 1st Paper', code:'265', chip:'science', type:'exam' },
+  { id:'o21', date:'3', month:'August', day:'Mon', subject:'Off Day', chip:'off-chip', type:'off' },
+  { id:'e14', date:'4', month:'August', day:'Tue', subject:'Higher Math 2nd Paper', code:'266', chip:'science', type:'exam' },
+  
+  // PRACTICAL
+  { id:'p01', date:'5-15', month:'August', day:'Wed-Sat', subject:'Practical Exam Deadline', code:'Same As Main Exam', chip:'science', type:'exam' },
+];
+
+// ২. ক্যালকুলেশন ঠিক করা
+const TOTAL_EXAMS = EXAM_DATA.filter(e => e.type === 'exam').length;
+const LS_KEY = 'hsc_2026_progress';
+
+function getDoneSet() {
+    try {
+        const saved = localStorage.getItem(LS_KEY);
+        return saved ? new Set(JSON.parse(saved)) : new Set();
+    } catch (e) { return new Set(); }
+}
+
+function saveDone(set) {
+    localStorage.setItem(LS_KEY, JSON.stringify([...set]));
+}
+
+let doneSet = getDoneSet();
+
+function updateDashboard() {
+    const doneCount = doneSet.size;
+    const remCount = TOTAL_EXAMS - doneCount;
+    // পারসেন্টেজ ক্যালকুলেশন ফিক্স
+    const pct = TOTAL_EXAMS > 0 ? Math.round((doneCount / TOTAL_EXAMS) * 100) : 0;
+
+    document.getElementById('doneCount').innerText = doneCount;
+    document.getElementById('remCount').innerText = remCount;
+    document.getElementById('progressPct').innerText = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    // Next Mission আপডেট
+    const nextExam = EXAM_DATA.find(e => e.type === 'exam' && !doneSet.has(e.id));
+    const nextEl = document.getElementById('nextText');
+    if (nextExam) {
+        nextEl.innerHTML = `<span>${nextExam.date} ${nextExam.month}</span> — ${nextExam.subject}`;
+    } else {
+        nextEl.innerHTML = `🎉 <span>All Exams Done!</span>`;
+    }
+}
+
+function toggleDone(id, card, btn) {
+    if (doneSet.has(id)) {
+        doneSet.delete(id);
+        card.classList.remove('done-card');
+        btn.classList.remove('checked');
+    } else {
+        doneSet.add(id);
+        card.classList.add('done-card');
+        btn.classList.add('checked');
+        if(typeof spawnConfetti === 'function') spawnConfetti(btn);
+    }
+    saveDone(doneSet);
+    updateDashboard();
+}
+
+function buildCards() {
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+    let currentMonth = '';
+
+    EXAM_DATA.forEach(item => {
+        if (item.month !== currentMonth) {
+            currentMonth = item.month;
+            const divider = document.createElement('div');
+            divider.className = 'month-divider';
+            divider.innerHTML = `<h2>📅 ${item.month} 2026</h2><div class="line"></div>`;
+            container.appendChild(divider);
+        }
+
+        const isDone = doneSet.has(item.id);
+        const isOff = item.type === 'off';
+        const card = document.createElement('div');
+        card.className = `card ${isOff ? 'off' : ''} ${isDone ? 'done-card' : ''}`;
+        
+        card.innerHTML = `
+            <div class="card-date">
+                <div class="day-num">${item.date}</div>
+                <div class="day-name">${item.day}</div>
+            </div>
+            <div class="card-content">
+                <div class="card-month-tag">${item.month}</div>
+                <div class="card-subject">${item.subject}</div>
+                ${item.code !== 'N/A' ? `<div class="card-sub">Code: ${item.code}</div>` : ''}
+                <span class="chip ${item.chip}">${item.chip.toUpperCase()}</span>
+            </div>
+            ${!isOff ? `<button class="check-btn ${isDone ? 'checked' : ''}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+            </button>` : ''}
+        `;
+
+        if (!isOff) {
+            const btn = card.querySelector('.check-btn');
+            card.onclick = () => toggleDone(item.id, card, btn);
+        }
+        container.appendChild(card);
+    });
+}
+
+// ইনিশিয়ালাইজেশন
+buildCards();
+updateDashboard();
+</script>
